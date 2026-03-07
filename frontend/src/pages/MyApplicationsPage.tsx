@@ -154,10 +154,14 @@ const MyApplicationsPage = () => {
                 )}
 
                 {/* CV Info */}
-                {application.cvUrl && (
+                {application.cvUrl && (() => {
+                  const token = localStorage.getItem("atlass_token");
+                  const baseUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || '';
+                  const cvHref = `${baseUrl}${application.cvUrl}${token ? `?token=${token}` : ''}`;
+                  return (
                   <div className="mt-3 pt-3 border-t border-gray-100">
                     <a
-                      href={`${import.meta.env.VITE_API_URL?.replace('/api', '')}${application.cvUrl}`}
+                      href={cvHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-primary-600 hover:text-primary-700 text-sm font-medium"
@@ -166,7 +170,8 @@ const MyApplicationsPage = () => {
                       View submitted CV
                     </a>
                   </div>
-                )}
+                  );
+                })()}
 
                 {/* Reviewer Notes */}
                 {application.reviewerNotes && (

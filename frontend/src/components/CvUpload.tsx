@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useMemo } from "react";
 import { FileText, Upload, X, CheckCircle2 } from "lucide-react";
 
 interface CvUploadProps {
@@ -25,6 +25,15 @@ const CvUpload = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
+
+  // Build authenticated CV URL (appends token for new-tab access)
+  const authenticatedCvUrl = useMemo(() => {
+    if (!existingCvUrl) return null;
+    const token = localStorage.getItem("atlass_token");
+    const baseUrl = import.meta.env.VITE_API_URL?.replace("/api", "") || "";
+    const url = `${baseUrl}${existingCvUrl}`;
+    return token ? `${url}${url.includes("?") ? "&" : "?"}token=${token}` : url;
+  }, [existingCvUrl]);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setErrorMessage("");
@@ -105,9 +114,9 @@ const CvUpload = ({
               {existingCvUrl ? "Replace CV" : "Choose File"}
             </button>
           )}
-          {existingCvUrl && !selectedFile && (
+          {authenticatedCvUrl && !selectedFile && (
             <a
-              href={`${import.meta.env.VITE_API_URL?.replace("/api", "") || ""}${existingCvUrl}`}
+              href={authenticatedCvUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700"
@@ -171,9 +180,9 @@ const CvUpload = ({
         </button>
       )}
 
-      {existingCvUrl && !selectedFile && (
+      {authenticatedCvUrl && !selectedFile && (
         <a
-          href={`${import.meta.env.VITE_API_URL?.replace("/api", "") || ""}${existingCvUrl}`}
+          href={authenticatedCvUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 mt-2"

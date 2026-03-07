@@ -73,7 +73,7 @@ export const config: EnvironmentConfig = {
   jwtSecret: readSecret("jwt_secret", "JWT_SECRET"),
   aiApiKey: readSecret("openrouter_api_key", "OPENROUTER_API_KEY"),
   aiBaseUrl: getEnvVariable("AI_BASE_URL", "https://openrouter.ai/api/v1"),
-  aiModel: getEnvVariable("AI_MODEL", "nvidia/nemotron-nano-9b-v2:free"),
+  aiModel: getEnvVariable("AI_MODEL", "google/gemma-3-4b-it:free"),
   corsOrigin: getEnvVariable("CORS_ORIGIN", "http://localhost:5173"),
   backendUrl: getEnvVariable("BACKEND_URL", "http://localhost:4000"),
   githubClientId: readOptionalSecret("github_client_id", "GITHUB_CLIENT_ID"),

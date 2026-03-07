@@ -51,7 +51,14 @@ app.use(passport.initialize());
 configurePassport();
 
 // ─── Authenticated File Serving (CV uploads) ───
-app.get("/uploads/cvs/:filename", authenticateToken, (req, res) => {
+// Accepts token via Authorization header OR ?token= query param (for new-tab links)
+app.get("/uploads/cvs/:filename", (req: express.Request, res: express.Response, next) => {
+  const queryToken = req.query.token as string | undefined;
+  if (queryToken && !req.headers.authorization) {
+    req.headers.authorization = `Bearer ${queryToken}`;
+  }
+  next();
+}, authenticateToken, (req, res) => {
   const filename = path.basename(req.params.filename); // prevent path traversal
   const filePath = path.join(UPLOADS_BASE_PATH, "cvs", filename);
   res.sendFile(filePath, (err) => {

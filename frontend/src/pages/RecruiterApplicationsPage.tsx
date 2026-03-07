@@ -233,10 +233,15 @@ const RecruiterApplicationsPage = () => {
                             )}
 
                             {/* CV Download */}
-                            {(application.cvUrl || application.developer.cvUrl) && (
+                            {(application.cvUrl || application.developer.cvUrl) && (() => {
+                              const token = localStorage.getItem("atlass_token");
+                              const baseUrl = import.meta.env.VITE_API_URL?.replace('/api', '') || '';
+                              const cvPath = application.cvUrl || application.developer.cvUrl;
+                              const cvHref = `${baseUrl}${cvPath}${token ? `?token=${token}` : ''}`;
+                              return (
                               <div className="mt-2">
                                 <a
-                                  href={`${import.meta.env.VITE_API_URL?.replace('/api', '')}${application.cvUrl || application.developer.cvUrl}`}
+                                  href={cvHref}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-primary-700 rounded-lg text-xs font-medium hover:bg-primary-100 transition-colors"
@@ -245,7 +250,8 @@ const RecruiterApplicationsPage = () => {
                                   {application.cvUrl ? "Download Application CV" : "Download Profile CV"}
                                 </a>
                               </div>
-                            )}
+                              );
+                            })()}
 
                             {/* Applied date */}
                             <p className="text-xs text-gray-400 mt-2">

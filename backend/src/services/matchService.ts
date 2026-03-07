@@ -112,10 +112,17 @@ export const matchService = {
           { role: "user", content: prompt },
         ],
         temperature: 0.3,
-        max_tokens: 300,
+        max_tokens: 1024,
       });
 
-      const responseContent = completion.choices[0]?.message?.content;
+      const message = completion.choices[0]?.message;
+      // Standard models use `content`; reasoning models (e.g. nemotron) put
+      // their final answer in `reasoning` when content is null.
+      const responseContent =
+        message?.content ||
+        (message as unknown as { reasoning?: string })?.reasoning ||
+        null;
+
       if (!responseContent) {
         throw new AppError("AI service returned an empty response", 502);
       }
