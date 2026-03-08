@@ -1,6 +1,22 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { LogOut, User, Briefcase, BarChart3, Zap, FileText } from "lucide-react";
+
+// Helper component for Navigation Links
+const NavItem = ({ to, icon: Icon, label }: { to: string; icon: any; label: string }) => (
+  <NavLink
+    to={to}
+    className={({ isActive }) =>
+      `flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${isActive
+        ? "text-primary-600 bg-primary-50"
+        : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+      }`
+    }
+  >
+    <Icon className="w-4 h-4" />
+    <span>{label}</span>
+  </NavLink>
+);
 
 const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
@@ -12,80 +28,73 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <Zap className="w-8 h-8 text-primary-600" />
-            <span className="text-xl font-bold text-gray-900">ATLASS</span>
-          </Link>
-
-          {/* Nav Links */}
-          <div className="hidden md:flex items-center gap-6">
-            <Link
-              to="/jobs"
-              className="flex items-center gap-1.5 text-gray-600 hover:text-primary-600 font-medium transition-colors"
-            >
-              <Briefcase className="w-4 h-4" />
-              Jobs
+    <>
+      {/* Spacer to preserve document flow */}
+      <div className="h-[72px]" />
+      <div className="fixed top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px]">
+          <div className="flex justify-between items-center h-full">
+            {/* Logo */}
+            <Link to="/" className="flex items-center gap-1.5">
+              <Zap className="w-6 h-6 text-primary-500" />
+              <span className="text-lg font-bold hidden sm:block text-gray-900">ATLASS</span>
             </Link>
 
-            {isAuthenticated && (
-              <>
-                <Link
-                  to="/dashboard"
-                  className="flex items-center gap-1.5 text-gray-600 hover:text-primary-600 font-medium transition-colors"
-                >
-                  <BarChart3 className="w-4 h-4" />
-                  Dashboard
-                </Link>
-                <Link
-                  to={user?.role === "company" ? "/applications/manage" : "/applications"}
-                  className="flex items-center gap-1.5 text-gray-600 hover:text-primary-600 font-medium transition-colors"
-                >
-                  <FileText className="w-4 h-4" />
-                  Applications
-                </Link>
-                {user?.role === "developer" && (
-                  <Link
-                    to="/profile"
-                    className="flex items-center gap-1.5 text-gray-600 hover:text-primary-600 font-medium transition-colors"
-                  >
-                    <User className="w-4 h-4" />
-                    Profile
-                  </Link>
-                )}
-              </>
-            )}
-          </div>
+            {/* Nav Links */}
+            <div className="hidden md:flex items-center gap-1">
+              <NavItem to="/jobs" icon={Briefcase} label="Jobs" />
 
-          {/* Auth Buttons */}
-          <div className="flex items-center gap-3">
-            {isAuthenticated ? (
-              <div className="flex items-center gap-4">
-                <span className="text-sm text-gray-600">
-                  Hi, <span className="font-semibold">{user?.fullName}</span>
-                </span>
-                <button onClick={handleLogout} className="btn-secondary flex items-center gap-1.5 text-sm py-2 px-4">
-                  <LogOut className="w-4 h-4" />
-                  Logout
-                </button>
-              </div>
-            ) : (
-              <>
-                <Link to="/login" className="btn-secondary text-sm py-2 px-4">
-                  Sign In
-                </Link>
-                <Link to="/register" className="btn-primary text-sm py-2 px-4">
-                  Get Started
-                </Link>
-              </>
-            )}
+              {isAuthenticated && (
+                <>
+                  <NavItem to="/dashboard" icon={BarChart3} label="Dashboard" />
+                  <NavItem
+                    to={user?.role === "company" ? "/applications/manage" : "/applications"}
+                    icon={FileText}
+                    label="Applications"
+                  />
+                  {user?.role === "developer" && (
+                    <NavItem to="/profile" icon={User} label="Profile" />
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Auth Buttons */}
+            <div className="flex items-center gap-3">
+              {isAuthenticated ? (
+                <div className="flex items-center gap-4">
+                  <span className="text-sm hidden md:block text-gray-500">
+                    Hi, <span className="font-semibold text-gray-900">{user?.fullName}</span>
+                  </span>
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center gap-1 text-xs py-1.5 px-3 rounded-full h-8 transition-colors border bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-200"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Logout</span>
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="text-xs py-1.5 px-3 rounded-full h-8 flex items-center transition-colors text-gray-600 hover:text-gray-900"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="bg-primary-600 hover:bg-primary-500 text-white text-xs py-1.5 px-3 rounded-full h-8 flex items-center transition-colors shadow-sm"
+                  >
+                    Get Started
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        </nav>
       </div>
-    </nav>
+    </>
   );
 };
 

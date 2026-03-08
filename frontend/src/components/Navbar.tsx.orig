@@ -1,0 +1,131 @@
+import { useState, useEffect } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { LogOut, User, Briefcase, BarChart3, Zap, FileText } from "lucide-react";
+
+// Helper component for Navigation Links with active tab style & outside curves
+const NavItem = ({ to, icon: Icon, label }: { to: string; icon: any; label: string }) => (
+  <NavLink
+    to={to}
+    className={({ isActive }) =>
+      `relative flex items-center gap-1.5 px-4 h-full text-sm font-medium transition-colors ${isActive
+        ? "text-white"
+        : "text-gray-400 hover:text-white"
+      }`
+    }
+  >
+    {({ isActive }) => (
+      <>
+        {isActive && (
+          <div className="absolute inset-0 pointer-events-none">
+            {/* Main tab background */}
+            <div className="absolute bottom-0 left-0 right-0 top-1.5 bg-gray-800 rounded-t-[14px] z-0" />
+            {/* Outside curve left : #1f2937 is gray-800 in Tailwind */}
+            <div className="absolute bottom-0 left-[-14px] w-[14px] h-[14px] z-0 bg-[radial-gradient(circle_at_top_left,transparent_14px,#1f2937_14.5px)]" />
+            {/* Outside curve right */}
+            <div className="absolute bottom-0 right-[-14px] w-[14px] h-[14px] z-0 bg-[radial-gradient(circle_at_top_right,transparent_14px,#1f2937_14.5px)]" />
+          </div>
+        )}
+        <Icon className="w-4 h-4 relative z-10" />
+        <span className="relative z-10">{label}</span>
+      </>
+    )}
+  </NavLink>
+);
+
+const Navbar = () => {
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY < 50) {
+        setIsVisible(true);
+      } else if (currentScrollY > lastScrollY) {
+        // Scrolling down -> hide navbar (acts like part of page)
+        setIsVisible(false);
+      } else {
+        // Scrolling up -> show navbar
+        setIsVisible(true);
+      }
+
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [lastScrollY]);
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+  };
+
+  return (
+    <div
+      className={`fixed top-0 z-50 w-full bg-black border-b border-gray-800 shadow-sm transition-transform duration-300 ${
+        isVisible ? "translate-y-0" : "-translate-y-full"
+      }`}
+    >
+      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[60px]">
+        <div className="flex justify-between items-center h-full">
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-1.5 h-full">
+            <Zap className="w-6 h-6 text-primary-500" />
+            <span className="text-lg font-bold hidden sm:block text-white">ATLASS</span>
+          </Link>
+
+          {/* Nav Links */}
+          <div className="hidden md:flex items-center gap-2 h-full">
+            <NavItem to="/jobs" icon={Briefcase} label="Jobs" />
+
+            {isAuthenticated && (
+              <>
+                <NavItem to="/dashboard" icon={BarChart3} label="Dashboard" />
+                <NavItem
+                  to={user?.role === "company" ? "/applications/manage" : "/applications"}
+                  icon={FileText}
+                  label="Applications"
+                />
+                {user?.role === "developer" && (
+                  <NavItem to="/profile" icon={User} label="Profile" />
+                )}
+              </>
+            )}
+          </div>
+
+          {/* Auth Buttons */}
+          <div className="flex items-center gap-3 h-full">
+            {isAuthenticated ? (
+              <div className="flex items-center gap-4">
+                <span className="text-sm hidden md:block text-gray-300">
+                  Hi, <span className="font-semibold text-white">{user?.fullName}</span>
+                </span>
+                <button onClick={handleLogout} className="flex items-center gap-1 text-xs py-1.5 px-3 rounded-full h-8 transition-colors bg-gray-800 hover:bg-gray-700 text-white border border-gray-700">
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Logout</span>
+                </button>
+              </div>
+            ) : (
+              <>
+                <Link to="/login" className="text-gray-300 hover:text-white text-xs py-1.5 px-3 rounded-full h-8 flex items-center transition-colors">
+                  Sign In
+                </Link>
+                <Link to="/register" className="bg-primary-600 hover:bg-primary-500 text-white text-xs py-1.5 px-3 rounded-full h-8 flex items-center transition-colors shadow-sm">
+                  Get Started
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </nav>
+    </div>
+  );
+};
+
+export default Navbar;

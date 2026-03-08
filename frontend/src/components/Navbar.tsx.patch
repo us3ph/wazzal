@@ -1,0 +1,20 @@
+--- Navbar.tsx.orig
++++ Navbar.tsx
+@@ -41,10 +41,13 @@
+ 
+   return (
+-    <div 
+-      className={`fixed top-0 z-50 w-full bg-black border-b border-gray-800 shadow-sm transition-transform duration-300 ${
+-        isVisible ? "translate-y-0" : "-translate-y-full"
+-      }`}
+-    >
++    <>
++      {/* Spacer so fixed navbar doesn't cover content at top */}
++      <div className="h-[60px]" />
++      <div 
++        className={`fixed top-0 z-50 w-full bg-black border-b border-gray-800 shadow-sm transition-transform duration-300 ${
++          isVisible ? "translate-y-0" : "-translate-y-full"
++        }`}
++      >
+       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[60px]">
+         <div className="flex justify-between items-center h-full">
