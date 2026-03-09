@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { LogOut, User, Briefcase, BarChart3, Zap, FileText } from "lucide-react";
@@ -22,6 +23,32 @@ const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
 
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      setIsScrolled(currentScrollY > 20);
+
+      // Hide when scrolling down, show when scrolling up
+      if (currentScrollY > lastScrollY && currentScrollY > 100) {
+        setIsVisible(false);
+      } else {
+        setIsVisible(true);
+      }
+
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll(); // Initial check
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [lastScrollY]);
+
   const handleLogout = () => {
     logout();
     navigate("/");
@@ -31,7 +58,13 @@ const Navbar = () => {
     <>
       {/* Spacer to preserve document flow */}
       <div className="h-[72px]" />
-      <div className="fixed top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-gray-200">
+      <div
+        className={`fixed top-0 z-50 w-full transition-all duration-300 ${isVisible ? "translate-y-0" : "-translate-y-full"
+          } ${isScrolled
+            ? "bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-sm"
+            : "bg-transparent border-transparent"
+          }`}
+      >
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px]">
           <div className="flex justify-between items-center h-full">
             {/* Logo */}
