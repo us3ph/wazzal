@@ -5,10 +5,10 @@ interface MatchCardProps {
 }
 
 const getScoreColor = (score: number): string => {
-  if (score >= 80) return "text-green-600 bg-green-50 border-green-200";
-  if (score >= 60) return "text-yellow-600 bg-yellow-50 border-yellow-200";
-  if (score >= 40) return "text-orange-600 bg-orange-50 border-orange-200";
-  return "text-red-600 bg-red-50 border-red-200";
+  if (score >= 80) return "text-green-400 bg-green-500/10 border-green-500/20";
+  if (score >= 60) return "text-yellow-400 bg-yellow-500/10 border-yellow-500/20";
+  if (score >= 40) return "text-orange-400 bg-orange-500/10 border-orange-500/20";
+  return "text-red-400 bg-red-500/10 border-red-500/20";
 };
 
 const getScoreLabel = (score: number): string => {
@@ -25,8 +25,8 @@ const MatchCard = ({ match }: MatchCardProps) => {
     <div className="card">
       <div className="flex justify-between items-start mb-3">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">{match.jobTitle}</h3>
-          <p className="text-sm text-gray-500">{match.companyName}</p>
+          <h3 className="text-lg font-semibold text-white">{match.jobTitle}</h3>
+          <p className="text-sm text-slate-400">{match.companyName}</p>
         </div>
         <div
           className={`flex flex-col items-center px-4 py-2 rounded-lg border ${scoreColorClasses}`}
@@ -36,9 +36,9 @@ const MatchCard = ({ match }: MatchCardProps) => {
         </div>
       </div>
 
-      <div className="bg-gray-50 rounded-lg p-4 mt-3">
-        <p className="text-sm text-gray-700 font-medium mb-1">AI Analysis</p>
-        <p className="text-sm text-gray-600 leading-relaxed">{match.matchReason}</p>
+      <div className="bg-white/5 rounded-lg p-4 mt-3">
+        <p className="text-sm text-slate-200 font-medium mb-1">AI Analysis</p>
+        <p className="text-sm text-slate-300 leading-relaxed">{match.matchReason}</p>
       </div>
     </div>
   );

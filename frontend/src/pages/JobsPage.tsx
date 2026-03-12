@@ -58,8 +58,8 @@ const JobsPage = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Browse Jobs</h1>
-        <p className="text-gray-500 mt-1">
+        <h1 className="text-3xl font-bold text-white">Browse Jobs</h1>
+        <p className="text-slate-400 mt-1">
           Discover global opportunities tailored for African engineers
         </p>
       </div>
@@ -67,7 +67,7 @@ const JobsPage = () => {
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-4 mb-8">
         <div className="relative flex-1">
-          <Search className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-5 h-5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search jobs, skills, companies..."
@@ -80,8 +80,8 @@ const JobsPage = () => {
           onClick={() => setRemoteOnly(!remoteOnly)}
           className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border font-medium transition-colors ${
             remoteOnly
-              ? "bg-primary-600 text-white border-primary-600"
-              : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+              ? "bg-sky-600 text-white border-sky-600"
+              : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10"
           }`}
         >
           <Filter className="w-4 h-4" />
@@ -91,7 +91,7 @@ const JobsPage = () => {
 
       {/* Error */}
       {errorMessage && (
-        <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-6">
+        <div className="bg-red-500/10 text-red-400 border border-red-500/20 px-4 py-3 rounded-lg mb-6">
           {errorMessage}
         </div>
       )}
@@ -99,8 +99,8 @@ const JobsPage = () => {
       {/* Results */}
       {filteredJobs.length === 0 ? (
         <div className="text-center py-20">
-          <p className="text-gray-500 text-lg">No jobs found matching your criteria.</p>
-          <p className="text-gray-400 text-sm mt-1">Try adjusting your search or filters.</p>
+          <p className="text-slate-400 text-lg">No jobs found matching your criteria.</p>
+          <p className="text-slate-500 text-sm mt-1">Try adjusting your search or filters.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -110,7 +110,7 @@ const JobsPage = () => {
         </div>
       )}
 
-      <div className="text-center mt-8 text-sm text-gray-400">
+      <div className="text-center mt-8 text-sm text-slate-500">
         Showing {filteredJobs.length} of {jobs.length} jobs
       </div>
     </div>

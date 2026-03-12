@@ -32,19 +32,19 @@ const JobCard = ({ job }: JobCardProps) => {
         <div>
           <Link
             to={`/jobs/${job.id}`}
-            className="text-lg font-semibold text-gray-900 group-hover:text-primary-600 transition-colors"
+            className="text-lg font-semibold text-white group-hover:text-sky-400 transition-colors"
           >
             {job.title}
           </Link>
-          <div className="flex items-center gap-1.5 mt-1 text-sm text-gray-500">
+          <div className="flex items-center gap-1.5 mt-1 text-sm text-slate-400">
             <Building2 className="w-3.5 h-3.5" />
             <span>{job.company.name}</span>
           </div>
         </div>
-        <span className="badge bg-green-100 text-green-700 capitalize">{job.status}</span>
+        <span className="badge bg-green-500/10 text-green-400 border border-green-500/20 capitalize">{job.status}</span>
       </div>
 
-      <p className="text-sm text-gray-600 line-clamp-2 mb-4">{job.description}</p>
+      <p className="text-sm text-slate-300 line-clamp-2 mb-4">{job.description}</p>
 
       {/* Skills */}
       <div className="flex flex-wrap gap-1.5 mb-4">
@@ -54,20 +54,20 @@ const JobCard = ({ job }: JobCardProps) => {
           </span>
         ))}
         {job.requiredSkills.length > 5 && (
-          <span className="badge bg-gray-100 text-gray-600">
+          <span className="badge bg-white/5 text-slate-400">
             +{job.requiredSkills.length - 5}
           </span>
         )}
       </div>
 
       {/* Meta */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
+      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
         <span className="flex items-center gap-1">
           <MapPin className="w-3.5 h-3.5" />
           {job.location}
         </span>
         {job.isRemote && (
-          <span className="flex items-center gap-1 text-primary-600">
+          <span className="flex items-center gap-1 text-sky-400">
             <Globe2 className="w-3.5 h-3.5" />
             Remote
           </span>

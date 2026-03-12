@@ -100,8 +100,8 @@ const ProfilePage = () => {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
-          <p className="text-gray-500 mt-1">Manage your developer profile</p>
+          <h1 className="text-3xl font-bold text-white">My Profile</h1>
+          <p className="text-slate-400 mt-1">Manage your developer profile</p>
         </div>
         {!isEditing ? (
           <button onClick={() => setIsEditing(true)} className="btn-primary">
@@ -128,12 +128,12 @@ const ProfilePage = () => {
       </div>
 
       {successMessage && (
-        <div className="bg-green-50 text-green-700 px-4 py-3 rounded-lg mb-6">
+        <div className="bg-green-500/10 text-green-400 border border-green-500/20 px-4 py-3 rounded-lg mb-6">
           {successMessage}
         </div>
       )}
       {errorMessage && (
-        <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-6">
+        <div className="bg-red-500/10 text-red-400 border border-red-500/20 px-4 py-3 rounded-lg mb-6">
           {errorMessage}
         </div>
       )}
@@ -141,20 +141,20 @@ const ProfilePage = () => {
       {/* Profile Card */}
       <div className="card mb-6">
         <div className="flex items-center gap-4 mb-6">
-          <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center">
-            <User className="w-8 h-8 text-primary-600" />
+          <div className="w-16 h-16 bg-sky-500/10 rounded-full flex items-center justify-center">
+            <User className="w-8 h-8 text-sky-400" />
           </div>
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">
+            <h2 className="text-xl font-semibold text-white">
               {profile?.user.fullName || user?.fullName}
             </h2>
-            <p className="text-gray-500">{profile?.user.email || user?.email}</p>
+            <p className="text-slate-400">{profile?.user.email || user?.email}</p>
           </div>
         </div>
 
         {/* Bio */}
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Bio</label>
+          <label className="block text-sm font-semibold text-slate-200 mb-2">Bio</label>
           {isEditing ? (
             <textarea
               value={formData.bio || ""}
@@ -165,7 +165,7 @@ const ProfilePage = () => {
               placeholder="Tell companies about yourself..."
             />
           ) : (
-            <p className="text-gray-600 leading-relaxed">
+            <p className="text-slate-300 leading-relaxed">
               {profile?.bio || "No bio yet. Edit your profile to add one."}
             </p>
           )}
@@ -173,7 +173,7 @@ const ProfilePage = () => {
 
         {/* Skills */}
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Skills</label>
+          <label className="block text-sm font-semibold text-slate-200 mb-2">Skills</label>
           <div className="flex flex-wrap gap-2 mb-3">
             {(isEditing ? formData.skills : profile?.skills)?.map((skill) => (
               <span key={skill} className="badge-skill flex items-center gap-1">
@@ -186,7 +186,7 @@ const ProfilePage = () => {
               </span>
             ))}
             {(!isEditing && (!profile?.skills || profile.skills.length === 0)) && (
-              <span className="text-gray-400 text-sm">No skills added yet.</span>
+              <span className="text-slate-500 text-sm">No skills added yet.</span>
             )}
           </div>
           {isEditing && (
@@ -210,7 +210,7 @@ const ProfilePage = () => {
         {/* Experience & Location */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold text-slate-200 mb-2">
               Years of Experience
             </label>
             {isEditing ? (
@@ -228,11 +228,11 @@ const ProfilePage = () => {
                 className="input-field"
               />
             ) : (
-              <p className="text-gray-600">{profile?.experienceYears || 0} years</p>
+              <p className="text-slate-300">{profile?.experienceYears || 0} years</p>
             )}
           </div>
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold text-slate-200 mb-2">
               <MapPin className="w-4 h-4 inline mr-1" />
               Location
             </label>
@@ -247,7 +247,7 @@ const ProfilePage = () => {
                 placeholder="e.g. Casablanca, Morocco"
               />
             ) : (
-              <p className="text-gray-600">{profile?.location || "Not specified"}</p>
+              <p className="text-slate-300">{profile?.location || "Not specified"}</p>
             )}
           </div>
         </div>
@@ -266,9 +266,9 @@ const ProfilePage = () => {
                 }))
               }
               disabled={!isEditing}
-              className="w-4 h-4 text-primary-600 rounded focus:ring-primary-500"
+              className="w-4 h-4 text-sky-500 rounded focus:ring-sky-500"
             />
-            <span className="text-sm font-medium text-gray-700">
+            <span className="text-sm font-medium text-slate-200">
               Available for remote work
             </span>
           </label>
@@ -276,7 +276,7 @@ const ProfilePage = () => {
 
         {/* CV Upload */}
         <div className="mb-6">
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Resume / CV</label>
+          <label className="block text-sm font-semibold text-slate-200 mb-2">Resume / CV</label>
           {isEditing ? (
             <CvUpload
               onFileSelect={setCvFile}
@@ -289,13 +289,13 @@ const ProfilePage = () => {
                   href={`${import.meta.env.VITE_API_URL?.replace('/api', '')}${profile.cvUrl}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-primary-600 hover:text-primary-700 text-sm font-medium"
+                  className="inline-flex items-center gap-2 text-sky-400 hover:text-sky-300 text-sm font-medium"
                 >
                   <FileDown className="w-4 h-4" />
                   View uploaded CV
                 </a>
               ) : (
-                <p className="text-gray-400 text-sm">No CV uploaded yet. Edit your profile to add one.</p>
+                <p className="text-slate-500 text-sm">No CV uploaded yet. Edit your profile to add one.</p>
               )}
             </div>
           )}
@@ -303,14 +303,14 @@ const ProfilePage = () => {
 
         {/* Links */}
         <div className="space-y-4">
-          <h3 className="text-sm font-semibold text-gray-700">Links</h3>
+          <h3 className="text-sm font-semibold text-slate-200">Links</h3>
           {[
             { key: "githubUrl" as const, icon: Github, label: "GitHub" },
             { key: "linkedinUrl" as const, icon: Linkedin, label: "LinkedIn" },
             { key: "portfolioUrl" as const, icon: Globe, label: "Portfolio" },
           ].map(({ key, icon: Icon, label }) => (
             <div key={key} className="flex items-center gap-2">
-              <Icon className="w-4 h-4 text-gray-400" />
+              <Icon className="w-4 h-4 text-slate-500" />
               {isEditing ? (
                 <input
                   type="url"
@@ -322,13 +322,13 @@ const ProfilePage = () => {
                   placeholder={`${label} URL`}
                 />
               ) : (
-                <span className="text-gray-600">
+                <span className="text-slate-300">
                   {(profile?.[key] as string) ? (
                     <a
                       href={profile![key] as string}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-primary-600 hover:underline"
+                      className="text-sky-400 hover:underline"
                     >
                       {profile![key] as string}
                     </a>

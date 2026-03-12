@@ -16,10 +16,10 @@ import DashboardPage from "./pages/DashboardPage";
 import MyApplicationsPage from "./pages/MyApplicationsPage";
 import RecruiterApplicationsPage from "./pages/RecruiterApplicationsPage";
 
-const AppLayout = ({ children }: { children: React.ReactNode }) => (
+const AppLayout = ({ children, noPadding }: { children: React.ReactNode; noPadding?: boolean }) => (
   <div className="min-h-screen flex flex-col">
     <Navbar />
-    <main className="flex-1">{children}</main>
+    <main className={`flex-1${noPadding ? "" : " pt-[72px]"}`}>{children}</main>
     <Footer />
   </div>
 );

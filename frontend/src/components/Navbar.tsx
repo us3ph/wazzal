@@ -8,9 +8,9 @@ const NavItem = ({ to, icon: Icon, label }: { to: string; icon: any; label: stri
   <NavLink
     to={to}
     className={({ isActive }) =>
-      `flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${isActive
-        ? "text-primary-600 bg-primary-50"
-        : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+      `flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${isActive
+        ? "text-sky-400 bg-sky-400/10"
+        : "text-slate-400 hover:text-white hover:bg-white/10"
       }`
     }
   >
@@ -31,7 +31,7 @@ const Navbar = () => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
 
-      setIsScrolled(currentScrollY > 20);
+      setIsScrolled(currentScrollY > 60);
 
       // Hide when scrolling down, show when scrolling up
       if (currentScrollY > lastScrollY && currentScrollY > 100) {
@@ -56,21 +56,24 @@ const Navbar = () => {
 
   return (
     <>
-      {/* Spacer to preserve document flow */}
-      <div className="h-[72px]" />
+      {/* No spacer — hero is fullscreen and sits under the transparent navbar */}
       <div
         className={`fixed top-0 z-50 w-full transition-all duration-300 ${isVisible ? "translate-y-0" : "-translate-y-full"
           } ${isScrolled
-            ? "bg-white/90 backdrop-blur-md border-b border-gray-200 shadow-sm"
-            : "bg-transparent border-transparent"
+            ? "bg-[#030712]/85 backdrop-blur-xl border-b border-white/10 shadow-[0_1px_32px_rgba(0,0,0,0.4)]"
+            : "bg-[#060c1a] border-transparent"
           }`}
       >
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px]">
           <div className="flex justify-between items-center h-full">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-1.5">
-              <Zap className="w-6 h-6 text-primary-500" />
-              <span className="text-lg font-bold hidden sm:block text-gray-900">ATLASS</span>
+            <Link to="/" className="flex items-center gap-2 group">
+              <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center group-hover:bg-sky-500/25 transition-colors">
+                <Zap className="w-4 h-4 text-sky-400" />
+              </div>
+              <span className="text-base font-black hidden sm:block text-white tracking-tight" style={{ fontFamily: "'Syne', sans-serif", letterSpacing: "-0.03em" }}>
+                ATLASS
+              </span>
             </Link>
 
             {/* Nav Links */}
@@ -96,12 +99,12 @@ const Navbar = () => {
             <div className="flex items-center gap-3">
               {isAuthenticated ? (
                 <div className="flex items-center gap-4">
-                  <span className="text-sm hidden md:block text-gray-500">
-                    Hi, <span className="font-semibold text-gray-900">{user?.fullName}</span>
+                  <span className="text-sm hidden md:block text-slate-400">
+                    Hi, <span className="font-semibold text-white">{user?.fullName}</span>
                   </span>
                   <button
                     onClick={handleLogout}
-                    className="flex items-center gap-1 text-xs py-1.5 px-3 rounded-full h-8 transition-colors border bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-200"
+                    className="flex items-center gap-1.5 text-xs py-1.5 px-3.5 rounded-full h-8 transition-all border bg-white/6 hover:bg-white/12 text-slate-300 hover:text-white border-white/10 hover:border-white/20"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">Logout</span>
@@ -111,13 +114,13 @@ const Navbar = () => {
                 <>
                   <Link
                     to="/login"
-                    className="text-xs py-1.5 px-3 rounded-full h-8 flex items-center transition-colors text-gray-600 hover:text-gray-900"
+                    className="text-xs py-1.5 px-3 rounded-full h-8 flex items-center transition-all text-slate-400 hover:text-white"
                   >
                     Sign In
                   </Link>
                   <Link
                     to="/register"
-                    className="bg-primary-600 hover:bg-primary-500 text-white text-xs py-1.5 px-3 rounded-full h-8 flex items-center transition-colors shadow-sm"
+                    className="bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold py-1.5 px-4 rounded-full h-8 flex items-center transition-all shadow-[0_0_16px_rgba(14,165,233,0.35)] hover:shadow-[0_0_24px_rgba(14,165,233,0.5)]"
                   >
                     Get Started
                   </Link>
@@ -132,3 +135,6 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
+
+

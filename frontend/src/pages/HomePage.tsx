@@ -1,199 +1,376 @@
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useState, Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { ArrowRight, Globe2, Cpu, Users, Rocket } from "lucide-react";
+import {
+  ArrowRight, Globe2, Cpu, Users, Rocket, Zap,
+  TrendingUp, Shield,
+} from "lucide-react";
 
+const AfricaGlobe = lazy(() => import("../components/AfricaGlobe"));
+
+// ── Animated counter ─────────────────────────────────────────────────────────
+function useCountUp(target: number, duration = 2200, start = false) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    if (!start) return;
+    let raf: number;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min((now - t0) / duration, 1);
+      setValue(Math.round((1 - Math.pow(1 - p, 3)) * target));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration, start]);
+  return value;
+}
+
+const StatItem = ({
+  value, suffix, label, start,
+}: { value: number; suffix: string; label: string; start: boolean }) => {
+  const count = useCountUp(value, 2200, start);
+  return (
+    <div className="text-center">
+      <div className="text-4xl md:text-5xl font-black text-white tracking-tight leading-none">
+        {count.toLocaleString()}{suffix}
+      </div>
+      <div className="text-sky-300/80 text-sm font-medium mt-2 uppercase tracking-widest">{label}</div>
+    </div>
+  );
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 const HomePage = () => {
   const { isAuthenticated } = useAuth();
   const heroRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const statsRef = useRef<HTMLDivElement>(null);
+  const textLayerRef = useRef<HTMLDivElement>(null);
+  const mapPanelRef = useRef<HTMLDivElement>(null);
+  const scrollHintRef = useRef<HTMLDivElement>(null);
+  const [statsVisible, setStatsVisible] = useState(false);
 
-  const handleScroll = useCallback(() => {
-    if (!heroRef.current) return;
-    const heroHeight = heroRef.current.offsetHeight;
-    const scrollY = window.scrollY;
-    // Progress goes from 0 (at top) to 1 (when scrolled past hero)
-    const progress = Math.min(scrollY / (heroHeight * 0.6), 1);
-    setScrollProgress(progress);
+  // Scroll-linked animation: drive text + map directly from scroll position.
+  // p=0 → text visible / map hidden below. p=1 → text gone / map fully up.
+  // No CSS transitions — position always matches user's scroll speed exactly.
+  useEffect(() => {
+    let raf = 0;
+
+    const update = () => {
+      if (!heroRef.current) return;
+      const rect = heroRef.current.getBoundingClientRect();
+      const scrolledIn = -(rect.top - 72);        // px scrolled past sticky top
+      const vh = window.innerHeight;
+      const containerH = vh - 72;
+
+      // totalScroll = the entire scrollable range of the hero section.
+      // Animation exactly covers it — no dead zone, no premature end.
+      const totalScroll = heroRef.current.offsetHeight - vh;
+      const p = Math.max(0, Math.min(1, scrolledIn / totalScroll));
+
+      if (textLayerRef.current) {
+        const tOpacity = Math.max(0, 1 - p * 1.5); // fully gone at p ≈ 0.67
+        textLayerRef.current.style.opacity = String(tOpacity);
+        textLayerRef.current.style.transform = `scale(${1 - p * 0.10})`;
+        textLayerRef.current.style.pointerEvents = p > 0.5 ? "none" : "auto";
+      }
+
+      if (mapPanelRef.current) {
+        const mOpacity = Math.min(1, p * 1.5);     // fully visible at p ≈ 0.67
+        mapPanelRef.current.style.opacity = String(mOpacity);
+        mapPanelRef.current.style.transform = `translateY(${(1 - p) * (containerH + 20)}px)`;
+      }
+
+      if (scrollHintRef.current) {
+        scrollHintRef.current.style.opacity = String(Math.max(0, 1 - p * 5));
+      }
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+
+    update(); // set correct state on mount (handles mid-page loads)
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => {
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll(); // run once on mount
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [handleScroll]);
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) setStatsVisible(true); },
+      { threshold: 0.4 },
+    );
+    if (statsRef.current) obs.observe(statsRef.current);
+    return () => obs.disconnect();
+  }, []);
 
-  // Derived values from scroll progress
-  const scale = 1 - scrollProgress * 0.15;       // 1 → 0.85
-  const opacity = 1 - scrollProgress * 1.2;        // 1 → 0 (fades faster)
-  const translateY = scrollProgress * -40;          // 0 → -40px (drifts up slightly)
+  const features = [
+    { icon: <Users className="w-7 h-7 text-sky-400" />, title: "Build Your Profile", desc: "Showcase your skills, experience, and projects. Let companies discover what makes you exceptional.", c: "from-sky-500/10 to-blue-600/10", b: "border-sky-500/20" },
+    { icon: <Cpu className="w-7 h-7 text-violet-400" />, title: "AI-Powered Matching", desc: "Our AI analyzes your profile against job requirements and gives you a match score with detailed reasoning.", c: "from-violet-500/10 to-purple-600/10", b: "border-violet-500/20" },
+    { icon: <Globe2 className="w-7 h-7 text-emerald-400" />, title: "Go Global", desc: "Connect with companies worldwide. Access remote opportunities, exciting projects, and career growth.", c: "from-emerald-500/10 to-teal-600/10", b: "border-emerald-500/20" },
+    { icon: <Zap className="w-7 h-7 text-amber-400" />, title: "Instant Applications", desc: "One-click apply with AI auto-scoring. Know your fit before hitting submit.", c: "from-amber-500/10 to-orange-600/10", b: "border-amber-500/20" },
+    { icon: <TrendingUp className="w-7 h-7 text-rose-400" />, title: "Track Progress", desc: "Monitor your applications, scores, and recruiter feedback all in one smart dashboard.", c: "from-rose-500/10 to-pink-600/10", b: "border-rose-500/20" },
+    { icon: <Shield className="w-7 h-7 text-cyan-400" />, title: "Verified Opportunities", desc: "Every listing is vetted. No spam — only legitimate global tech roles from real companies.", c: "from-cyan-500/10 to-sky-600/10", b: "border-cyan-500/20" },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero Section — container is taller so we can scroll to trigger the parallax effect */}
+    <div className="bg-[#060c1a] text-white" style={{ overflowX: "clip" }}>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          HERO — fullscreen, no border, GitHub-style crossfade scroll
+      ══════════════════════════════════════════════════════════════════════ */}
       <section
         ref={heroRef}
-        className="relative px-4 sm:px-6 lg:px-8 pb-12 pt-6"
-        style={{ minHeight: "140vh" }}
+        className="relative"
+        style={{ minHeight: "170vh" }}
       >
-        {/* Floating, rounded, sticky hero card */}
+        {/* Sticky container — sticks immediately at top:72px (navbar height) */}
+        {/* NOTE: overflow:clip (not hidden) — overflow:hidden breaks sticky in Chrome */}
         <div
-          className="sticky top-[88px] w-full bg-gradient-to-br from-primary-500 via-blue-600 to-[#00308F] text-white overflow-hidden rounded-2xl shadow-2xl flex items-center justify-center"
-          style={{ height: "calc(100vh - 110px)" }}
+          className="sticky w-full"
+          style={{ top: "72px", height: "calc(100vh - 72px)", overflow: "clip" }}
         >
-          {/* Noise texture overlay for that gritty, vibrant look */}
-          <div className="absolute inset-0 opacity-[0.25] mix-blend-overlay pointer-events-none bg-[url('data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjAwIDIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZmlsdGVyIGlkPSJub2lzZUZpbHRlciI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuODUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjbm9pc2VGaWx0ZXIpIi8+PC9zdmc+')] tile" />
+          {/* ── Seamless background ─────────────────────────────────── */}
+          <div className="absolute inset-0 bg-[#060c1a]" />
 
-          {/* Subtle gradient orbs for depth */}
-          <div className="absolute -top-40 -right-40 w-96 h-96 bg-white/20 rounded-full blur-3xl hero-zoom" />
-          <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-blue-500/30 rounded-full blur-3xl hero-zoom" />
-
-          {/* Hero content — transforms based on scroll */}
+          {/* ── Top fade: hero fades into navbar at page top ────────────── */}
           <div
-            ref={contentRef}
-            className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative w-full flex justify-center text-center"
+            className="absolute top-0 inset-x-0 h-24 pointer-events-none z-40"
+            style={{ background: "linear-gradient(to bottom, #060c1a 0%, transparent 100%)" }}
+          />
+
+          {/* ── Dot-grid texture ─────────────────────────────────────────── */}
+          <div
+            className="absolute inset-0 pointer-events-none"
             style={{
-              transform: `scale(${scale}) translateY(${translateY}px)`,
-              opacity: Math.max(opacity, 0),
-              transition: "none",
+              backgroundImage: "radial-gradient(rgba(56,189,248,0.13) 1px, transparent 1px)",
+              backgroundSize: "36px 36px",
+              opacity: 0.6,
+            }}
+          />
+
+          {/* ── Ambient glow orbs ─────────────────────────────────────────── */}
+          <div className="absolute top-[-15%] left-[-8%]  w-[55vw] h-[55vw] max-w-2xl rounded-full bg-blue-700/12  blur-[130px] pointer-events-none" />
+          <div className="absolute bottom-[-10%] right-[-5%] w-[45vw] h-[45vw] max-w-xl  rounded-full bg-sky-600/10   blur-[110px] pointer-events-none" />
+
+          {/* ── TEXT LAYER: driven directly by scroll position via ref ─────── */}
+          <div
+            ref={textLayerRef}
+            className="absolute inset-0 z-30 flex flex-col items-center justify-center px-6 text-center"
+            style={{ opacity: 1, transform: "scale(1)", transformOrigin: "center center", pointerEvents: "auto" }}
+          >
+
+
+
+            {/* Heading */}
+            <h1 className="hero-fade-2 atlass-hero-title font-bold tracking-tight mb-6">
+              <span className="block text-white">Connect Africa's</span>
+              <span className="block atlass-gradient-text">Best Engineers</span>
+              <span className="block text-white/85">to World-Class Jobs</span>
+            </h1>
+
+            {/* Sub */}
+            <p className="hero-fade-3 text-sm text-slate-400 leading-relaxed mb-10 max-w-xl">
+              ATLASS uses{" "}
+              <span className="text-sky-400 font-semibold">AI matching</span>{" "}
+              to connect Moroccan and African software engineers with remote jobs, global tech
+              companies, and open-source projects.
+            </p>
+
+            {/* CTAs */}
+            <div className="hero-fade-4 flex flex-wrap gap-3 justify-center">
+              {isAuthenticated ? (
+                <Link to="/dashboard" className="atlass-btn-primary inline-flex items-center gap-2">
+                  Go to Dashboard <ArrowRight className="w-4 h-4" />
+                </Link>
+              ) : (
+                <>
+                  <Link to="/register" className="atlass-btn-primary inline-flex items-center gap-2">
+                    Get Started Free <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link to="/jobs" className="atlass-btn-ghost inline-flex items-center gap-2">
+                    Browse Jobs
+                  </Link>
+                </>
+              )}
+            </div>
+
+
+          </div>
+
+          {/* ── Scroll hint ──────────────────────────────────────────────── */}
+          <div
+            ref={scrollHintRef}
+            className="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 text-white/25 text-[10px] tracking-widest uppercase pointer-events-none"
+            style={{ opacity: 1 }}
+          >
+            <span>Scroll</span>
+            <div className="w-px h-7 bg-gradient-to-b from-white/25 to-transparent atlass-scroll-line" />
+          </div>
+
+          {/* ═══════════════════════════════════════════════════════════════
+              MAP PANEL — position driven directly by scroll via ref
+          ═══════════════════════════════════════════════════════════════ */}
+          <div
+            ref={mapPanelRef}
+            className="absolute inset-x-0 bottom-0 z-20 px-6 md:px-16 lg:px-28"
+            style={{
+              height: "100%",
+              opacity: 0,
+              transform: "translateY(calc(100% + 20px))",
               willChange: "transform, opacity",
             }}
           >
-            <div className="max-w-3xl">
-              {/* Badge */}
-              <div className="hero-fade-1 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/20 backdrop-blur-md text-sm font-medium mb-6 mx-auto border border-white/10 shadow-sm">
-                <Rocket className="w-4 h-4 text-blue-300" />
-                AI-Powered Job Matching for African Engineers
-              </div>
+            {/* Constrained panel — rounded on all top corners with side gap */}
+            <div
+              className="relative h-full overflow-hidden"
+              style={{
+                borderRadius: "16px 16px 0 0",
+                background: "linear-gradient(180deg, rgba(2,8,23,0.99) 0%, rgba(3,7,20,1) 100%)",
+                border: "1px solid rgba(56,189,248,0.10)",
+                borderBottom: "none",
+                boxShadow: "0 -40px 100px rgba(14,165,233,0.10)",
+              }}
+            >
+              {/* Top glow line */}
+              <div
+                className="absolute top-0 left-[10%] right-[10%] h-px pointer-events-none"
+                style={{ background: "linear-gradient(90deg, transparent, rgba(56,189,248,0.55), transparent)" }}
+              />
 
-              {/* Heading */}
-              <h1 className="hero-fade-2 text-4xl md:text-6xl font-extrabold leading-tight tracking-tight mb-6 mt-4">
-                Connect Your Skills
-                <br />
-                <span className="text-white/90">to Global Opportunities</span>
-              </h1>
+              {/* Dot-grid inside panel */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  backgroundImage: "radial-gradient(rgba(56,189,248,0.08) 1px, transparent 1px)",
+                  backgroundSize: "32px 32px",
+                }}
+              />
 
-              {/* Description */}
-              <p className="hero-fade-3 text-lg md:text-xl text-white/80 mb-10 max-w-2xl leading-relaxed mx-auto">
-                ATLASS uses AI to match Moroccan and African software engineers
-                with remote jobs, global tech companies, and open-source projects.
-                Your next career move starts here.
-              </p>
+              {/* Africa map canvas */}
+              <Suspense fallback={
+                <div className="w-full h-full flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full border-2 border-sky-500/30 border-t-sky-400 animate-spin" />
+                </div>
+              }>
+                <AfricaGlobe />
+              </Suspense>
 
-              {/* Buttons */}
-              <div className="hero-fade-4 flex flex-col sm:flex-row gap-4 justify-center">
-                {isAuthenticated ? (
-                  <Link to="/dashboard" className="btn-secondary text-lg py-3 px-8 flex items-center gap-2 border-none">
-                    Go to Dashboard
-                    <ArrowRight className="w-5 h-5" />
-                  </Link>
-                ) : (
-                  <>
-                    <Link to="/register" className="btn-secondary text-lg py-3 px-8 flex items-center gap-2 border-none shadow-lg text-primary-600 hover:text-primary-700">
-                      Get Started Free
-                      <ArrowRight className="w-5 h-5" />
-                    </Link>
-                    <Link to="/jobs" className="btn-secondary text-lg py-3 px-8 bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm">
-                      Browse Jobs
-                    </Link>
-                  </>
-                )}
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Content below scrolls over the hero */}
-      <div className="relative z-10 bg-gray-50">
-        {/* Features */}
-        <section className="py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                How ATLASS Works
-              </h2>
-              <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                Three simple steps to connect with your next global opportunity
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {/* Feature 1 */}
-              <div className="text-center p-8">
-                <div className="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <Users className="w-8 h-8 text-primary-600" />
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">
-                  Build Your Profile
-                </h3>
-                <p className="text-gray-600 leading-relaxed">
-                  Showcase your skills, experience, and projects. Let companies
-                  discover what makes you exceptional.
-                </p>
-              </div>
-
-              {/* Feature 2 */}
-              <div className="text-center p-8">
-                <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <Cpu className="w-8 h-8 text-blue-600" />
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">
-                  AI-Powered Matching
-                </h3>
-                <p className="text-gray-600 leading-relaxed">
-                  Our AI analyzes your profile against job requirements and gives
-                  you a match score with detailed reasoning.
-                </p>
-              </div>
-
-              {/* Feature 3 */}
-              <div className="text-center p-8">
-                <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <Globe2 className="w-8 h-8 text-green-600" />
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">
-                  Go Global
-                </h3>
-                <p className="text-gray-600 leading-relaxed">
-                  Connect with companies worldwide. Access remote opportunities, exciting
-                  projects, and career growth like never before.
-                </p>
-              </div>
-            </div>
+      {/* ══════════════════════════════════════════════════════════════════════
+          STATS BAR
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section ref={statsRef} className="relative z-10 mx-4 md:mx-10 lg:mx-16 -mt-1">
+        <div
+          className="relative p-8 md:p-10"
+          style={{
+            background: "linear-gradient(135deg, rgba(10,22,48,0.95), rgba(12,28,64,0.95))",
+            border: "1px solid rgba(56,189,248,0.15)",
+            borderTop: "none",
+            borderRadius: "0 0 16px 16px",
+            boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
+          }}
+        >
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4">
+            <StatItem value={5000} suffix="+" label="Developers" start={statsVisible} />
+            <StatItem value={1200} suffix="+" label="Open Roles" start={statsVisible} />
+            <StatItem value={340} suffix="+" label="Companies" start={statsVisible} />
+            <StatItem value={54} suffix="" label="African Countries" start={statsVisible} />
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* CTA Section */}
-        <section className="px-4 sm:px-6 lg:px-8 pb-12">
-          <div className="relative bg-gradient-to-br from-[#00B5E2] to-[#1F456E] rounded-2xl shadow-xl overflow-hidden py-20 px-4 sm:px-6 text-center">
-            {/* Noise texture overlay */}
-            <div className="absolute inset-0 opacity-[0.25] mix-blend-overlay pointer-events-none bg-[url('data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjAwIDIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZmlsdGVyIGlkPSJub2lzZUZpbHRlciI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuODUiIG51bU9jdGF2ZXM9IjMiIHN0aXRjaFRpbGVzPSJzdGl0Y2giLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjbm9pc2VGaWx0ZXIpIi8+PC9zdmc+')] tile" />
+      {/* ══════════════════════════════════════════════════════════════════════
+          FEATURES GRID
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative z-10 py-24 px-4 md:px-10 lg:px-16">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/25 text-sky-400 text-xs font-semibold tracking-widest uppercase mb-5"
+              style={{ background: "rgba(14,165,233,0.08)" }}>
+              <Rocket className="w-3.5 h-3.5" /> Platform Features
+            </div>
+            <h2 className="atlass-hero-title font-bold text-white mb-5 tracking-tight">
+              How <span className="atlass-gradient-text">ATLASS</span> Works
+            </h2>
+            <p className="text-slate-400 text-sm max-w-xl mx-auto leading-relaxed">
+              A full-stack career platform purpose-built for African tech talent.
+            </p>
+          </div>
 
-            {/* Soft gradient orbs for depth */}
-            <div className="absolute -top-40 -left-40 w-96 h-96 bg-white/20 rounded-full blur-3xl" />
-            <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-blue-500/30 rounded-full blur-3xl" />
-
-            <div className="relative z-10 max-w-4xl mx-auto text-white">
-              <h2 className="text-3xl md:text-4xl font-extrabold mb-6">
-                Ready to Find Your Next Opportunity?
-              </h2>
-              <p className="text-lg text-white/90 mb-8 max-w-2xl mx-auto">
-                Join thousands of African engineers who are already connecting with
-                global tech companies through ATLASS.
-              </p>
-              <Link
-                to="/register"
-                className="inline-flex items-center gap-2 bg-white text-primary-600 font-bold py-3.5 px-8 rounded-full hover:bg-gray-50 hover:text-primary-700 transition-all shadow-lg hover:shadow-xl text-lg border border-white/20"
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {features.map((f, i) => (
+              <div
+                key={i}
+                className={`group relative rounded-2xl border ${f.b} bg-gradient-to-br ${f.c} p-7 hover:scale-[1.02] transition-all duration-300`}
+                style={{ boxShadow: "0 0 0 1px rgba(255,255,255,0.03)" }}
               >
-                Create Your Free Account
-                <ArrowRight className="w-5 h-5" />
+                <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-5">
+                  {f.icon}
+                </div>
+                <h3 className="text-white font-bold text-lg mb-3 tracking-tight">{f.title}</h3>
+                <p className="text-slate-400 text-sm leading-relaxed">{f.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          CTA
+      ══════════════════════════════════════════════════════════════════════ */}
+      <section className="relative z-10 px-4 md:px-10 lg:px-16 pb-20">
+        <div
+          className="relative overflow-hidden rounded-2xl py-20 px-8 md:px-16 text-center"
+          style={{
+            background: "linear-gradient(135deg, #060e24 0%, #0d1f50 50%, #0a1a40 100%)",
+            border: "1px solid rgba(56,189,248,0.15)",
+            boxShadow: "0 0 80px rgba(14,165,233,0.1)",
+          }}
+        >
+          {/* Dot grid */}
+          <div className="absolute inset-0 pointer-events-none"
+            style={{ backgroundImage: "radial-gradient(rgba(56,189,248,0.08) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
+          {/* Glow */}
+          <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-sky-500/12 blur-[80px] pointer-events-none" />
+          <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-blue-600/12 blur-[80px] pointer-events-none" />
+          {/* Top line */}
+          <div className="absolute top-0 left-[15%] right-[15%] h-px"
+            style={{ background: "linear-gradient(90deg, transparent, rgba(56,189,248,0.5), transparent)" }} />
+
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/25 text-sky-300 text-xs font-semibold tracking-widest uppercase mb-7"
+              style={{ background: "rgba(14,165,233,0.1)" }}>
+              <Globe2 className="w-3.5 h-3.5" /> Join the movement
+            </div>
+            <h2 className="atlass-hero-title font-bold text-white mb-6 leading-tight tracking-tight">
+              Ready for Your <span className="atlass-gradient-text">Next Chapter?</span>
+            </h2>
+            <p className="text-slate-400 text-sm md:text-base mb-10 max-w-2xl mx-auto leading-relaxed">
+              Join thousands of African engineers already connecting with global tech
+              companies through ATLASS.
+            </p>
+            <div className="flex flex-wrap justify-center gap-4">
+              <Link to="/register" className="atlass-btn-primary text-base px-9 py-3.5 inline-flex items-center gap-2.5"
+                style={{ boxShadow: "0 0 30px rgba(14,165,233,0.3)" }}>
+                Create Free Account <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link to="/jobs" className="atlass-btn-ghost text-base px-9 py-3.5 inline-flex items-center gap-2.5">
+                Explore Jobs
               </Link>
             </div>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
+
     </div>
   );
 };

@@ -51,25 +51,25 @@ const DashboardPage = () => {
       label: "Total Developers",
       value: stats?.totalDevelopers ?? 0,
       icon: Users,
-      color: "bg-primary-100 text-primary-600",
+        color: "bg-sky-500/10 text-sky-400",
     },
     {
       label: "Open Jobs",
       value: stats?.totalJobs ?? 0,
       icon: Briefcase,
-      color: "bg-green-100 text-green-600",
+      color: "bg-green-500/10 text-green-400",
     },
     {
       label: "AI Matches",
       value: stats?.totalMatches ?? 0,
       icon: Sparkles,
-      color: "bg-accent-100 text-accent-600",
+      color: "bg-violet-500/10 text-violet-400",
     },
     {
       label: "Applications",
       value: stats?.totalApplications ?? 0,
       icon: FileText,
-      color: "bg-indigo-100 text-indigo-600",
+      color: "bg-indigo-500/10 text-indigo-400",
     },
   ];
 
@@ -77,16 +77,16 @@ const DashboardPage = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Welcome */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">
+        <h1 className="text-3xl font-bold text-white">
           Welcome back, {user?.fullName}
         </h1>
-        <p className="text-gray-500 mt-1">
+        <p className="text-slate-400 mt-1">
           Here&apos;s what&apos;s happening on ATLASS
         </p>
       </div>
 
       {errorMessage && (
-        <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-6">
+        <div className="bg-red-500/10 text-red-400 border border-red-500/20 px-4 py-3 rounded-lg mb-6">
           {errorMessage}
         </div>
       )}
@@ -99,8 +99,8 @@ const DashboardPage = () => {
               <stat.icon className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-              <p className="text-sm text-gray-500">{stat.label}</p>
+              <p className="text-2xl font-bold text-white">{stat.value}</p>
+              <p className="text-sm text-slate-400">{stat.label}</p>
             </div>
           </div>
         ))}
@@ -113,20 +113,20 @@ const DashboardPage = () => {
           className="card flex items-center justify-between group"
         >
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Browse Jobs</h3>
-            <p className="text-sm text-gray-500">Discover opportunities matching your skills</p>
+            <h3 className="text-lg font-semibold text-white">Browse Jobs</h3>
+            <p className="text-sm text-slate-400">Discover opportunities matching your skills</p>
           </div>
-          <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-primary-600 transition-colors" />
+          <ArrowRight className="w-5 h-5 text-slate-600 group-hover:text-sky-400 transition-colors" />
         </Link>
         <Link
           to="/profile"
           className="card flex items-center justify-between group"
         >
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Update Profile</h3>
-            <p className="text-sm text-gray-500">Keep your skills and info up to date</p>
+            <h3 className="text-lg font-semibold text-white">Update Profile</h3>
+            <p className="text-sm text-slate-400">Keep your skills and info up to date</p>
           </div>
-          <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-primary-600 transition-colors" />
+          <ArrowRight className="w-5 h-5 text-slate-600 group-hover:text-sky-400 transition-colors" />
         </Link>
         {user?.role === "developer" && (
           <Link
@@ -134,10 +134,10 @@ const DashboardPage = () => {
             className="card flex items-center justify-between group"
           >
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">My Applications</h3>
-              <p className="text-sm text-gray-500">Track your job applications & status</p>
-            </div>
-            <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-primary-600 transition-colors" />
+            <h3 className="text-lg font-semibold text-white">My Applications</h3>
+            <p className="text-sm text-slate-400">Track your job applications &amp; status</p>
+          </div>
+          <ArrowRight className="w-5 h-5 text-slate-600 group-hover:text-sky-400 transition-colors" />
           </Link>
         )}
         {user?.role === "company" && (
@@ -146,10 +146,10 @@ const DashboardPage = () => {
             className="card flex items-center justify-between group"
           >
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">Manage Applications</h3>
-              <p className="text-sm text-gray-500">Review & respond to applicants</p>
-            </div>
-            <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-primary-600 transition-colors" />
+            <h3 className="text-lg font-semibold text-white">Manage Applications</h3>
+            <p className="text-sm text-slate-400">Review &amp; respond to applicants</p>
+          </div>
+          <ArrowRight className="w-5 h-5 text-slate-600 group-hover:text-sky-400 transition-colors" />
           </Link>
         )}
       </div>
@@ -157,7 +157,7 @@ const DashboardPage = () => {
       {/* My Matches (Developer Only) */}
       {user?.role === "developer" && myMatches.length > 0 && (
         <div>
-          <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-accent-500" />
             Your AI Matches
           </h2>
@@ -171,9 +171,9 @@ const DashboardPage = () => {
 
       {user?.role === "developer" && myMatches.length === 0 && (
         <div className="card text-center py-12">
-          <Sparkles className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-gray-700 mb-2">No matches yet</h3>
-          <p className="text-gray-500 mb-6">
+          <Sparkles className="w-12 h-12 text-slate-700 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-slate-400 mb-2">No matches yet</h3>
+          <p className="text-slate-500 mb-6">
             Browse jobs and use AI matching to find your best opportunities
           </p>
           <Link to="/jobs" className="btn-primary inline-flex items-center gap-2">

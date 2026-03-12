@@ -20,22 +20,22 @@ import type { ApplicationResponse, ApplicationStatus } from "../types";
 const statusConfig: Record<ApplicationStatus, { icon: React.ReactNode; color: string; label: string }> = {
   pending: {
     icon: <Clock className="w-4 h-4" />,
-    color: "bg-yellow-100 text-yellow-700",
+    color: "bg-yellow-500/10 text-yellow-400 border border-yellow-500/20",
     label: "Pending",
   },
   reviewed: {
     icon: <Eye className="w-4 h-4" />,
-    color: "bg-blue-100 text-blue-700",
+    color: "bg-blue-500/10 text-blue-400 border border-blue-500/20",
     label: "Reviewed",
   },
   accepted: {
     icon: <CheckCircle2 className="w-4 h-4" />,
-    color: "bg-green-100 text-green-700",
+    color: "bg-green-500/10 text-green-400 border border-green-500/20",
     label: "Accepted",
   },
   rejected: {
     icon: <XCircle className="w-4 h-4" />,
-    color: "bg-red-100 text-red-700",
+    color: "bg-red-500/10 text-red-400 border border-red-500/20",
     label: "Rejected",
   },
 };
@@ -103,7 +103,7 @@ const RecruiterApplicationsPage = () => {
       {/* Back */}
       <button
         onClick={() => navigate("/dashboard")}
-        className="flex items-center gap-1.5 text-gray-500 hover:text-gray-700 mb-6 text-sm font-medium"
+        className="flex items-center gap-1.5 text-slate-400 hover:text-slate-200 mb-6 text-sm font-medium"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Dashboard
@@ -112,10 +112,10 @@ const RecruiterApplicationsPage = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div className="flex items-center gap-3">
-          <Users className="w-7 h-7 text-primary-600" />
+          <Users className="w-7 h-7 text-sky-400" />
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Applications</h1>
-            <p className="text-sm text-gray-500">
+            <h1 className="text-2xl font-bold text-white">Applications</h1>
+            <p className="text-sm text-slate-400">
               {applications.length} total application{applications.length !== 1 ? "s" : ""}
             </p>
           </div>
@@ -123,15 +123,15 @@ const RecruiterApplicationsPage = () => {
 
         {/* Filter */}
         <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-500">Filter:</span>
+          <span className="text-sm text-slate-400">Filter:</span>
           {(["all", "pending", "reviewed", "accepted", "rejected"] as const).map((statusKey) => (
             <button
               key={statusKey}
               onClick={() => setFilterStatus(statusKey)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                 filterStatus === statusKey
-                  ? "bg-primary-600 text-white"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  ? "bg-sky-600 text-white"
+                  : "bg-white/5 text-slate-400 border border-white/10 hover:bg-white/10"
               }`}
             >
               {statusKey === "all" ? "All" : statusKey.charAt(0).toUpperCase() + statusKey.slice(1)}
@@ -141,16 +141,16 @@ const RecruiterApplicationsPage = () => {
       </div>
 
       {errorMessage && (
-        <div className="bg-red-50 text-red-700 px-4 py-3 rounded-lg text-sm mb-6">
+        <div className="bg-red-500/10 text-red-400 border border-red-500/20 px-4 py-3 rounded-lg text-sm mb-6">
           {errorMessage}
         </div>
       )}
 
       {filteredApplications.length === 0 ? (
         <div className="card text-center py-16">
-          <Users className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-gray-500 mb-2">No Applications Found</h3>
-          <p className="text-gray-400">
+          <Users className="w-12 h-12 text-slate-700 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-slate-400 mb-2">No Applications Found</h3>
+          <p className="text-slate-500">
             {filterStatus === "all"
               ? "No one has applied to your jobs yet."
               : `No ${filterStatus} applications.`}
@@ -164,14 +164,14 @@ const RecruiterApplicationsPage = () => {
               <div key={jobId}>
                 {/* Job Header */}
                 <div className="flex items-center gap-2 mb-3">
-                  <Briefcase className="w-5 h-5 text-primary-600" />
+                  <Briefcase className="w-5 h-5 text-sky-400" />
                   <h2
-                    className="text-lg font-semibold text-gray-900 cursor-pointer hover:text-primary-600"
+                    className="text-lg font-semibold text-white cursor-pointer hover:text-sky-400"
                     onClick={() => navigate(`/jobs/${jobId}`)}
                   >
                     {jobInfo.title}
                   </h2>
-                  <span className="text-sm text-gray-400">
+                  <span className="text-sm text-slate-500">
                     ({jobApplications.length} applicant{jobApplications.length !== 1 ? "s" : ""})
                   </span>
                 </div>
@@ -186,7 +186,7 @@ const RecruiterApplicationsPage = () => {
                           {/* Developer Info */}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-2">
-                              <h3 className="text-base font-semibold text-gray-900">
+                              <h3 className="text-base font-semibold text-white">
                                 {application.developer.user.fullName}
                               </h3>
                               <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
@@ -194,7 +194,7 @@ const RecruiterApplicationsPage = () => {
                                 {status.label}
                               </span>
                             </div>
-                            <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500 mb-2">
+                            <div className="flex flex-wrap items-center gap-3 text-sm text-slate-400 mb-2">
                               <span className="flex items-center gap-1">
                                 <Mail className="w-3.5 h-3.5" />
                                 {application.developer.user.email}
@@ -205,7 +205,7 @@ const RecruiterApplicationsPage = () => {
                                   {application.developer.location}
                                 </span>
                               )}
-                              <span className="text-gray-400">
+                              <span className="text-slate-500">
                                 {application.developer.experienceYears} yrs exp
                               </span>
                             </div>
@@ -218,7 +218,7 @@ const RecruiterApplicationsPage = () => {
                                 </span>
                               ))}
                               {application.developer.skills.length > 8 && (
-                                <span className="text-xs text-gray-400">
+                                <span className="text-xs text-slate-500">
                                   +{application.developer.skills.length - 8} more
                                 </span>
                               )}
@@ -226,9 +226,9 @@ const RecruiterApplicationsPage = () => {
 
                             {/* Cover Letter */}
                             {application.coverLetter && (
-                              <div className="bg-gray-50 rounded-lg p-3 mt-2">
-                                <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">Cover Letter</p>
-                                <p className="text-sm text-gray-600">{application.coverLetter}</p>
+                              <div className="bg-white/5 rounded-lg p-3 mt-2">
+                                <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">Cover Letter</p>
+                                <p className="text-sm text-slate-300">{application.coverLetter}</p>
                               </div>
                             )}
 
@@ -244,7 +244,7 @@ const RecruiterApplicationsPage = () => {
                                   href={cvHref}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 text-primary-700 rounded-lg text-xs font-medium hover:bg-primary-100 transition-colors"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-500/10 text-sky-300 rounded-lg text-xs font-medium hover:bg-sky-500/20 transition-colors border border-sky-500/20"
                                 >
                                   <FileDown className="w-3.5 h-3.5" />
                                   {application.cvUrl ? "Download Application CV" : "Download Profile CV"}
@@ -254,7 +254,7 @@ const RecruiterApplicationsPage = () => {
                             })()}
 
                             {/* Applied date */}
-                            <p className="text-xs text-gray-400 mt-2">
+                            <p className="text-xs text-slate-500 mt-2">
                               Applied {new Date(application.appliedAt).toLocaleDateString()}
                             </p>
                           </div>
@@ -263,19 +263,19 @@ const RecruiterApplicationsPage = () => {
                           <div className="lg:w-64 flex-shrink-0 space-y-3">
                             {/* AI Match Score */}
                             {application.matchScore !== null && (
-                              <div className="bg-gray-50 rounded-lg p-4">
+                              <div className="bg-white/5 rounded-lg p-4">
                                 <div className="flex items-center gap-2 mb-2">
                                   <Sparkles className="w-4 h-4 text-accent-500" />
-                                  <p className="text-xs text-gray-500 uppercase tracking-wide">AI Match</p>
+                                  <p className="text-xs text-slate-400 uppercase tracking-wide">AI Match</p>
                                 </div>
                                 <p className={`text-3xl font-bold mb-1 ${
-                                  application.matchScore >= 70 ? "text-green-600" :
-                                  application.matchScore >= 40 ? "text-yellow-600" : "text-red-600"
+                                  application.matchScore >= 70 ? "text-green-400" :
+                                  application.matchScore >= 40 ? "text-yellow-400" : "text-red-400"
                                 }`}>
                                   {application.matchScore}/100
                                 </p>
                                 {application.matchReason && (
-                                  <p className="text-xs text-gray-500 leading-relaxed">
+                                  <p className="text-xs text-slate-400 leading-relaxed">
                                     {application.matchReason}
                                   </p>
                                 )}
@@ -295,7 +295,7 @@ const RecruiterApplicationsPage = () => {
                                       [application.id]: e.target.value,
                                     }))
                                   }
-                                  className="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs resize-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                                  className="w-full rounded-lg border border-white/10 bg-white/5 text-white placeholder-slate-500 px-3 py-2 text-xs resize-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500/50"
                                 />
                                 <div className="flex gap-2">
                                   <button

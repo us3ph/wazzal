@@ -80,7 +80,7 @@ const CvUpload = ({
   if (compact) {
     return (
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+        <label className="block text-sm font-medium text-slate-300 mb-1">{label}</label>
         <div className="flex items-center gap-3">
           <input
             ref={fileInputRef}
@@ -90,10 +90,10 @@ const CvUpload = ({
             className="hidden"
           />
           {selectedFile ? (
-            <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-sm flex-1">
-              <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-              <span className="text-green-700 truncate">{selectedFile.name}</span>
-              <span className="text-green-500 text-xs flex-shrink-0">
+            <div className="flex items-center gap-2 bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-2 text-sm flex-1">
+              <CheckCircle2 className="w-4 h-4 text-green-400 flex-shrink-0" />
+              <span className="text-green-300 truncate">{selectedFile.name}</span>
+              <span className="text-green-500/70 text-xs flex-shrink-0">
                 ({formatFileSize(selectedFile.size)})
               </span>
               <button
@@ -108,7 +108,7 @@ const CvUpload = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-gray-300 text-sm text-gray-600 hover:border-primary-400 hover:text-primary-600 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-white/15 text-sm text-slate-400 hover:border-sky-500/40 hover:text-sky-400 transition-colors"
             >
               <Upload className="w-4 h-4" />
               {existingCvUrl ? "Replace CV" : "Choose File"}
@@ -119,7 +119,7 @@ const CvUpload = ({
               href={authenticatedCvUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700"
+              className="flex items-center gap-1.5 text-sm text-sky-400 hover:text-sky-300"
             >
               <FileText className="w-4 h-4" />
               View Current CV
@@ -127,16 +127,16 @@ const CvUpload = ({
           )}
         </div>
         {errorMessage && (
-          <p className="text-red-600 text-xs mt-1">{errorMessage}</p>
+          <p className="text-red-400 text-xs mt-1">{errorMessage}</p>
         )}
-        <p className="text-xs text-gray-400 mt-1">PDF or Word, max {MAX_SIZE_MB}MB</p>
+        <p className="text-xs text-slate-500 mt-1">PDF or Word, max {MAX_SIZE_MB}MB</p>
       </div>
     );
   }
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+      <label className="block text-sm font-medium text-slate-300 mb-2">{label}</label>
       <input
         ref={fileInputRef}
         type="file"
@@ -146,13 +146,13 @@ const CvUpload = ({
       />
 
       {selectedFile ? (
-        <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-xl p-4">
-          <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
-            <FileText className="w-5 h-5 text-green-600" />
+        <div className="flex items-center gap-3 bg-green-500/10 border border-green-500/20 rounded-xl p-4">
+          <div className="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+            <FileText className="w-5 h-5 text-green-400" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-green-800 truncate">{selectedFile.name}</p>
-            <p className="text-xs text-green-600">{formatFileSize(selectedFile.size)}</p>
+            <p className="text-sm font-medium text-green-300 truncate">{selectedFile.name}</p>
+            <p className="text-xs text-green-500/70">{formatFileSize(selectedFile.size)}</p>
           </div>
           <button
             type="button"
@@ -166,16 +166,16 @@ const CvUpload = ({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="w-full flex flex-col items-center gap-2 p-6 rounded-xl border-2 border-dashed border-gray-300 hover:border-primary-400 bg-gray-50 hover:bg-primary-50/30 transition-all duration-200 cursor-pointer group"
+          className="w-full flex flex-col items-center gap-2 p-6 rounded-xl border-2 border-dashed border-white/10 hover:border-sky-500/40 bg-white/5 hover:bg-sky-500/5 transition-all duration-200 cursor-pointer group"
         >
-          <div className="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center group-hover:bg-primary-200 transition-colors">
-            <Upload className="w-6 h-6 text-primary-600" />
+          <div className="w-12 h-12 bg-sky-500/10 rounded-xl flex items-center justify-center group-hover:bg-sky-500/20 transition-colors">
+            <Upload className="w-6 h-6 text-sky-400" />
           </div>
           <div className="text-center">
-            <p className="text-sm font-medium text-gray-700 group-hover:text-primary-600">
+            <p className="text-sm font-medium text-slate-300 group-hover:text-sky-400">
               {existingCvUrl ? "Upload New CV" : "Upload Your CV"}
             </p>
-            <p className="text-xs text-gray-400 mt-0.5">PDF or Word, max {MAX_SIZE_MB}MB</p>
+            <p className="text-xs text-slate-500 mt-0.5">PDF or Word, max {MAX_SIZE_MB}MB</p>
           </div>
         </button>
       )}
@@ -185,7 +185,7 @@ const CvUpload = ({
           href={authenticatedCvUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 mt-2"
+          className="flex items-center gap-1.5 text-sm text-sky-400 hover:text-sky-300 mt-2"
         >
           <FileText className="w-4 h-4" />
           View Currently Uploaded CV
@@ -193,7 +193,7 @@ const CvUpload = ({
       )}
 
       {errorMessage && (
-        <p className="text-red-600 text-xs mt-2">{errorMessage}</p>
+        <p className="text-red-400 text-xs mt-2">{errorMessage}</p>
       )}
     </div>
   );
