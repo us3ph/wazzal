@@ -118,6 +118,19 @@ const WormOutlineWordmark = ({ text }: { text: string }) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
+const MapWindowCard = ({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) => {
+  return (
+    <div className="map-window-card">
+      {/* Card content */}
+      <div className="map-card-body">
+        <div className="map-card-icon">{icon}</div>
+        <h3 className="map-card-title">{title}</h3>
+        <p className="map-card-desc">{desc}</p>
+      </div>
+    </div>
+  );
+};
+
 const HomePage = () => {
   const { isAuthenticated } = useAuth();
   const heroRef = useRef<HTMLDivElement>(null);
@@ -125,6 +138,8 @@ const HomePage = () => {
   const textLayerRef = useRef<HTMLDivElement>(null);
   const mapPanelRef = useRef<HTMLDivElement>(null);
   const scrollHintRef = useRef<HTMLDivElement>(null);
+  const featuresWrapperRef = useRef<HTMLDivElement>(null);
+  const featuresTrackRef = useRef<HTMLDivElement>(null);
   const [statsVisible, setStatsVisible] = useState(false);
 
   // Scroll-linked animation: drive text + map directly from scroll position.
@@ -172,6 +187,82 @@ const HomePage = () => {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // Single-card-at-a-time scroll for features section
+  useEffect(() => {
+    let raf = 0;
+    const updateFeatures = () => {
+      if (!featuresWrapperRef.current || !featuresTrackRef.current) return;
+      const wrapperRect = featuresWrapperRef.current.getBoundingClientRect();
+      const cards = featuresTrackRef.current.children;
+      const totalCards = cards.length;
+
+      // How much of the wrapper has been scrolled past the top
+      const scrolledPast = -(wrapperRect.top - 72);
+      const wrapperScrollHeight = featuresWrapperRef.current.offsetHeight - window.innerHeight;
+      const progress = Math.max(0, Math.min(1, scrolledPast / wrapperScrollHeight));
+
+      // Map progress to card index: 0 = first card, (totalCards-1) = last card
+      const cardFloat = progress * (totalCards - 1);
+      const slideDistance = 200; // px — how far the card slides
+
+      Array.from(cards).forEach((child, i) => {
+        const el = child as HTMLElement;
+        const diff = cardFloat - i; // how far past this card we are
+
+        if (diff < -0.3) {
+          // Not yet visible — waiting to the right
+          el.style.opacity = "0";
+          el.style.transform = `translateX(${slideDistance}px)`;
+          el.style.pointerEvents = "none";
+        } else if (diff >= -0.3 && diff < 0) {
+          // Sliding in from right (scrolling down) or back from center (scrolling up)
+          const t = (diff + 0.3) / 0.3; // 0 → 1
+          el.style.opacity = String(t);
+          el.style.transform = `translateX(${(1 - t) * slideDistance}px)`;
+          el.style.pointerEvents = "none";
+        } else if (diff >= 0 && diff < 0.7) {
+          // Fully visible — the active card, centered
+          el.style.opacity = "1";
+          el.style.transform = "translateX(0)";
+          el.style.pointerEvents = "auto";
+        } else if (diff >= 0.7 && diff < 1) {
+          // Sliding out to the left (scrolling down) or back to center (scrolling up)
+          const t = (diff - 0.7) / 0.3; // 0 → 1
+          el.style.opacity = String(1 - t);
+          el.style.transform = `translateX(${-t * slideDistance}px)`;
+          el.style.pointerEvents = "none";
+        } else {
+          // Already past — gone to the left
+          el.style.opacity = "0";
+          el.style.transform = `translateX(${-slideDistance}px)`;
+          el.style.pointerEvents = "none";
+        }
+      });
+
+      // Update dot indicators
+      const dotsEl = featuresWrapperRef.current.querySelector('.features-dots');
+      if (dotsEl) {
+        const activeIndex = Math.round(Math.min(cardFloat, totalCards - 1));
+        Array.from(dotsEl.children).forEach((dot, i) => {
+          (dot as HTMLElement).style.opacity = i === activeIndex ? "1" : "0.3";
+          (dot as HTMLElement).style.width = i === activeIndex ? "24px" : "6px";
+        });
+      }
+    };
+
+    const onScrollFeatures = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(updateFeatures);
+    };
+
+    updateFeatures();
+    window.addEventListener("scroll", onScrollFeatures, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScrollFeatures);
       cancelAnimationFrame(raf);
     };
   }, []);
@@ -368,16 +459,28 @@ const HomePage = () => {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════════
-          FEATURES GRID
+          FEATURES — MAP WINDOW HORIZONTAL SCROLL
       ══════════════════════════════════════════════════════════════════════ */}
-      <section className="relative z-10 py-24 px-4 md:px-10 lg:px-16">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
+      <section
+        ref={featuresWrapperRef}
+        className="relative z-10"
+        style={{ height: "400vh" }}  /* tall wrapper — more scroll range for 6 cards */
+      >
+        {/* Sticky viewport */}
+        <div
+          className="sticky top-0 overflow-hidden"
+          style={{ height: "100vh" }}
+        >
+          {/* Background matching page */}
+          <div className="absolute inset-0 bg-[#060c1a]" />
+
+          {/* Title area */}
+          <div className="relative z-10 pt-24 pb-8 text-center">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-sky-400/25 text-sky-400 text-xs font-semibold tracking-widest uppercase mb-5"
               style={{ background: "rgba(14,165,233,0.08)" }}>
               <Rocket className="w-3.5 h-3.5" /> Platform Features
             </div>
-            <h2 className="atlass-hero-title text-center text-white mb-5">
+            <h2 className="atlass-hero-title text-center text-white mb-3">
               How ATLASS Works
             </h2>
             <p className="text-slate-400 text-sm max-w-xl mx-auto leading-relaxed">
@@ -385,19 +488,48 @@ const HomePage = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {features.map((f, i) => (
+          {/* Stacked cards — one visible at a time, centered */}
+          <div
+            className="relative z-10 flex items-center justify-center"
+            style={{ paddingTop: "1.5rem" }}
+          >
+            <div
+              ref={featuresTrackRef}
+              className="relative"
+              style={{ width: "540px", height: "380px" }}
+            >
+              {features.map((f, i) => (
+                <div
+                  key={i}
+                  className="absolute inset-0"
+                  style={{ opacity: i === 0 ? 1 : 0, transition: "none", willChange: "transform, opacity" }}
+                >
+                  <MapWindowCard
+                    icon={f.icon}
+                    title={f.title}
+                    desc={f.desc}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Dot indicators */}
+          <div
+            className="features-dots absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10"
+          >
+            {features.map((_, i) => (
               <div
                 key={i}
-                className={`group relative rounded-2xl border ${f.b} bg-gradient-to-br ${f.c} p-7 hover:scale-[1.02] transition-all duration-300`}
-                style={{ boxShadow: "0 0 0 1px rgba(255,255,255,0.03)" }}
-              >
-                <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-5">
-                  {f.icon}
-                </div>
-                <h3 className="text-white font-bold text-lg mb-3 tracking-tight">{f.title}</h3>
-                <p className="text-slate-400 text-sm leading-relaxed">{f.desc}</p>
-              </div>
+                style={{
+                  height: "6px",
+                  width: i === 0 ? "24px" : "6px",
+                  borderRadius: "3px",
+                  background: "rgba(56, 189, 248, 0.7)",
+                  opacity: i === 0 ? 1 : 0.3,
+                  transition: "width 0.3s, opacity 0.3s",
+                }}
+              />
             ))}
           </div>
         </div>
