@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, Suspense, lazy } from "react";
+import { useRef, useEffect, useState, Suspense, lazy, useId } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -37,6 +37,83 @@ const StatItem = ({
       </div>
       <div className="text-sky-300/80 text-sm font-medium mt-2 uppercase tracking-widest">{label}</div>
     </div>
+  );
+};
+
+const WormOutlineWordmark = ({ text }: { text: string }) => {
+  const gradientAId = useId().replace(/:/g, "") + "a";
+  const gradientBId = useId().replace(/:/g, "") + "b";
+
+  return (
+    <svg
+      className="atlass-worm-outline-title"
+      viewBox="0 0 1200 190"
+      aria-label={text}
+      role="img"
+    >
+      <defs>
+        <linearGradient id={gradientAId} x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0" />
+          <stop offset="18%" stopColor="#22d3ee" stopOpacity="1" />
+          <stop offset="38%" stopColor="#67e8f9" stopOpacity="1" />
+          <stop offset="55%" stopColor="#22d3ee" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+          <animateTransform
+            attributeName="gradientTransform"
+            type="translate"
+            from="-1200 0"
+            to="1200 0"
+            dur="2.2s"
+            repeatCount="indefinite"
+          />
+        </linearGradient>
+
+        <linearGradient id={gradientBId} x1="1200" y1="0" x2="0" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0" />
+          <stop offset="22%" stopColor="#38bdf8" stopOpacity="1" />
+          <stop offset="40%" stopColor="#2563eb" stopOpacity="1" />
+          <stop offset="58%" stopColor="#38bdf8" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+          <animateTransform
+            attributeName="gradientTransform"
+            type="translate"
+            from="1200 0"
+            to="-1200 0"
+            dur="2.8s"
+            repeatCount="indefinite"
+          />
+        </linearGradient>
+      </defs>
+
+      <text
+        x="50%"
+        y="66%"
+        textAnchor="middle"
+        className="atlass-worm-outline-track"
+      >
+        {text}
+      </text>
+
+      <text
+        x="50%"
+        y="66%"
+        textAnchor="middle"
+        className="atlass-worm-outline-stroke atlass-worm-outline-stroke-a"
+        style={{ stroke: `url(#${gradientAId})` }}
+      >
+        {text}
+      </text>
+
+      <text
+        x="50%"
+        y="66%"
+        textAnchor="middle"
+        className="atlass-worm-outline-stroke atlass-worm-outline-stroke-b"
+        style={{ stroke: `url(#${gradientBId})` }}
+      >
+        {text}
+      </text>
+    </svg>
   );
 };
 
@@ -167,9 +244,11 @@ const HomePage = () => {
 
 
             {/* Heading */}
-            <h1 className="hero-fade-2 atlass-hero-title font-bold tracking-tight mb-6">
+            <h1 className="hero-fade-2 atlass-hero-title mb-6">
               <span className="block text-white">Connect Africa's</span>
-              <span className="block atlass-gradient-text">Best Engineers</span>
+              <span className="block">
+                <WormOutlineWordmark text="Best Engineers" />
+              </span>
               <span className="block text-white/85">to World-Class Jobs</span>
             </h1>
 
@@ -298,8 +377,8 @@ const HomePage = () => {
               style={{ background: "rgba(14,165,233,0.08)" }}>
               <Rocket className="w-3.5 h-3.5" /> Platform Features
             </div>
-            <h2 className="atlass-hero-title font-bold text-white mb-5 tracking-tight">
-              How <span className="atlass-gradient-text">ATLASS</span> Works
+            <h2 className="atlass-hero-title text-center text-white mb-5">
+              How ATLASS Works
             </h2>
             <p className="text-slate-400 text-sm max-w-xl mx-auto leading-relaxed">
               A full-stack career platform purpose-built for African tech talent.
@@ -351,8 +430,11 @@ const HomePage = () => {
               style={{ background: "rgba(14,165,233,0.1)" }}>
               <Globe2 className="w-3.5 h-3.5" /> Join the movement
             </div>
-            <h2 className="atlass-hero-title font-bold text-white mb-6 leading-tight tracking-tight">
-              Ready for Your <span className="atlass-gradient-text">Next Chapter?</span>
+            <h2 className="atlass-hero-title text-white mb-6 leading-tight" style={{ textAlign: 'center', whiteSpace: 'nowrap', transform: 'translateX(2ch)' }}>
+              <span style={{ display: 'inline', verticalAlign: 'middle' }}>Ready for Your </span>
+              <span style={{ display: 'inline-block', verticalAlign: 'middle', width: '13ch', transform: 'translateX(-10%) translateY(13%) scale(1.1)' }}>
+                <WormOutlineWordmark text="Next Chapter ?" />
+              </span>
             </h2>
             <p className="text-slate-400 text-sm md:text-base mb-10 max-w-2xl mx-auto leading-relaxed">
               Join thousands of African engineers already connecting with global tech

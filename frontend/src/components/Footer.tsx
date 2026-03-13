@@ -1,4 +1,4 @@
-import { Zap } from "lucide-react";
+
 
 const Footer = () => {
   return (
@@ -8,8 +8,7 @@ const Footer = () => {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <Zap className="w-6 h-6 text-primary-400" />
-              <span className="text-lg font-bold text-white">ATLASS</span>
+              <img src="/its_logo_v3.svg" alt="" className="h-8 object-contain" />
             </div>
             <p className="text-sm leading-relaxed">
               Connecting Moroccan and African software engineers with global
@@ -18,7 +17,7 @@ const Footer = () => {
           </div>
 
           {/* Links */}
-          <div>
+          <div className="text-center">
             <h3 className="text-white font-semibold mb-4">Platform</h3>
             <ul className="space-y-2 text-sm">
               <li><a href="/jobs" className="hover:text-white transition-colors">Browse Jobs</a></li>

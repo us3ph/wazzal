@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { LogOut, User, Briefcase, BarChart3, Zap, FileText } from "lucide-react";
+import { LogOut, User, Briefcase, BarChart3, FileText } from "lucide-react";
 
 // Helper component for Navigation Links
 const NavItem = ({ to, icon: Icon, label }: { to: string; icon: any; label: string }) => (
@@ -65,19 +65,14 @@ const Navbar = () => {
           }`}
       >
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px]">
-          <div className="flex justify-between items-center h-full">
+          <div className="flex justify-between items-center h-full relative">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 group">
-              <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center group-hover:bg-sky-500/25 transition-colors">
-                <Zap className="w-4 h-4 text-sky-400" />
-              </div>
-              <span className="text-base font-black hidden sm:block text-white tracking-tight" style={{ fontFamily: "'Syne', sans-serif", letterSpacing: "-0.03em" }}>
-                ATLASS
-              </span>
+            <Link to="/" className="flex items-center gap-2 group z-10">
+              <img src="/its_logo_v3.svg" alt="" className="h-8 object-contain" />
             </Link>
 
             {/* Nav Links */}
-            <div className="hidden md:flex items-center gap-1">
+            <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 items-center gap-1">
               <NavItem to="/jobs" icon={Briefcase} label="Jobs" />
 
               {isAuthenticated && (
@@ -96,7 +91,7 @@ const Navbar = () => {
             </div>
 
             {/* Auth Buttons */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 z-10">
               {isAuthenticated ? (
                 <div className="flex items-center gap-4">
                   <span className="text-sm hidden md:block text-slate-400">

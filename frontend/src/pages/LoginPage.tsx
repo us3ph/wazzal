@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import OAuthButtons from "../components/OAuthButtons";
-import { Zap, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 
 const LoginPage = () => {
   const { login } = useAuth();
@@ -38,15 +38,14 @@ const LoginPage = () => {
         {/* Header */}
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 mb-6">
-            <Zap className="w-10 h-10 text-sky-400" />
-            <span className="text-2xl font-bold text-white">ATLASS</span>
+            <img src="/its_logo_v3.svg" alt="" className="h-[50px] object-contain" />
           </Link>
           <h1 className="text-2xl font-bold text-white">Welcome back</h1>
           <p className="text-slate-400 mt-1">Sign in to your account</p>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="card space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {errorMessage && (
             <div className="bg-red-500/10 text-red-400 border border-red-500/20 px-4 py-3 rounded-lg text-sm">
               {errorMessage}
