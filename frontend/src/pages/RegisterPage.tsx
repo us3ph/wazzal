@@ -93,7 +93,6 @@ const RegisterPage = () => {
               value={formData.fullName}
               onChange={handleChange}
               className="input-field"
-              placeholder="Your full name"
             />
           </div>
 
@@ -109,7 +108,6 @@ const RegisterPage = () => {
               value={formData.email}
               onChange={handleChange}
               className="input-field"
-              placeholder="you@example.com"
             />
           </div>
 
@@ -127,7 +125,6 @@ const RegisterPage = () => {
                 value={formData.password}
                 onChange={handleChange}
                 className="input-field pr-10"
-                placeholder="Minimum 8 characters"
               />
               <button
                 type="button"

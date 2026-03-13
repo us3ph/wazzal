@@ -66,7 +66,6 @@ const LoginPage = () => {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               className="input-field"
-              placeholder="you@example.com"
             />
           </div>
 
@@ -82,7 +81,6 @@ const LoginPage = () => {
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 className="input-field pr-10"
-                placeholder="Enter your password"
               />
               <button
                 type="button"

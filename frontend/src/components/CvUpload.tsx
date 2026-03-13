@@ -108,7 +108,7 @@ const CvUpload = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-white/15 text-sm text-slate-400 hover:border-sky-500/40 hover:text-sky-400 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-dashed border-white/15 text-sm text-slate-400 hover:border-sky-500/40 hover:text-sky-400 transition-colors"
             >
               <Upload className="w-4 h-4" />
               {existingCvUrl ? "Replace CV" : "Choose File"}
