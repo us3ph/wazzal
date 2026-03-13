@@ -359,7 +359,7 @@ const HomePage = () => {
           }}
         >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4">
-            <StatItem value={5000} suffix="+" label="Developers" start={statsVisible} />
+            <StatItem value={122000} suffix="+" label="Developers" start={statsVisible} />
             <StatItem value={1200} suffix="+" label="Open Roles" start={statsVisible} />
             <StatItem value={340} suffix="+" label="Companies" start={statsVisible} />
             <StatItem value={54} suffix="" label="African Countries" start={statsVisible} />

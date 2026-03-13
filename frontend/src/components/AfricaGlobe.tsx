@@ -55,11 +55,11 @@ interface CountryData {
 
 const COUNTRIES: CountryData[] = [
   // ── North Africa ────────────────────────────────────────────────
-  { name: "Morocco", lng: -6.8, lat: 32.0, devs: 25.634 },
-  { name: "Algeria", lng: 2.6, lat: 28.0, devs: 8500 },
+  { name: "Morocco", lng: -6.8, lat: 32.0, devs: 25634 },
+  { name: "Algeria", lng: 2.6, lat: 28.0, devs: 17500 },
   { name: "Tunisia", lng: 9.5, lat: 34.0, devs: 7567 },
   { name: "Libya", lng: 17.2, lat: 27.0, devs: 4345 },
-  { name: "Egypt", lng: 30.0, lat: 26.5, devs: 3805 },
+  { name: "Egypt", lng: 30.0, lat: 26.5, devs: 20805 },
   // ── Sahel / West-Central ────────────────────────────────────────
   { name: "Mauritania", lng: -10.5, lat: 20.3, devs: 2562 },
   { name: "Mali", lng: -2.0, lat: 17.6, devs: 135 },
