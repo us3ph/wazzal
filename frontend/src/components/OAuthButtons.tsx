@@ -49,13 +49,10 @@ const OAuthButtons = () => {
         Continue with Google
       </button>
 
-      <div className="relative my-6">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-white/10" />
-        </div>
-        <div className="relative flex justify-center text-sm">
-          <span className="px-4 text-slate-500 bg-transparent">or</span>
-        </div>
+      <div className="flex items-center my-6">
+        <div className="flex-1 border-t border-white/10" />
+        <span className="px-4 text-slate-500 text-sm">or</span>
+        <div className="flex-1 border-t border-white/10" />
       </div>
     </div>
   );
